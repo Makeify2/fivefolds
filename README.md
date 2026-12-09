@@ -17,6 +17,10 @@ npm run preview  # serve the built output
 - `src/hooks/useSmoothScroll.js` — Lenis smooth scrolling wired into GSAP
 - `src/components/` — React Bits components (SplitText, AnimatedContent)
 
+## Deployment
+
+Use **Settings → Pages → Source → GitHub Actions** to enable the deployment workflow. It builds and publishes `dist/` on pushes to `main`. For other static hosts, run `npm ci` and `npm run build`, then publish `dist/`. The generated asset URLs work at the root of a domain and under `/fivefolds/`.
+
 ## Animation stack
 
 - **GSAP** — hero mark entrance, scroll parallax, plugin registration for SplitText/ScrollTrigger
