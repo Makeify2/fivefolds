@@ -1,192 +1,180 @@
 import { useRef } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
-import SplitText from './components/SplitText/SplitText.jsx';
-import AnimatedContent from './components/AnimatedContent/AnimatedContent.jsx';
-import useSmoothScroll from './hooks/useSmoothScroll.js';
+import { gsap, useGSAP } from './components/struq/kit/gsap';
+import { ScrubLine } from './components/struq/kit/motion/ScrubLine';
+import { feel } from './components/struq/kit/feel';
+import useSmoothScroll from './hooks/useSmoothScroll';
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+import { projects } from './projects';
+
+const artwork = import.meta.env.BASE_URL + 'images/fivefolds.webp';
+
+function ProjectPrint({ project }) {
+  return (
+    <div className={`project-print print-${project.id}`} aria-hidden="true">
+      <span className="print-sheet" />
+      <span className="print-title">{project.name}</span>
+      <div className="print-channels">
+        {project.channels.map((channel) => <span key={channel}>{channel}</span>)}
+      </div>
+    </div>
+  );
+}
 
 export default function App() {
-  const markRef = useRef(null);
-
+  const page = useRef(null);
+  const menu = useRef(null);
   useSmoothScroll();
 
-  useGSAP(
-    () => {
-      const mark = markRef.current;
-      if (!mark) return;
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  useGSAP(() => {
+    const motion = gsap.matchMedia();
+    motion.add('(prefers-reduced-motion: no-preference)', () => {
+      const timing = feel(page.current);
+      if (!window.location.hash) {
+        gsap.timeline({ defaults: { ease: timing.ease.enter } })
+          .from('.cover-leaf', {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            duration: timing.dur('curtain', window.innerWidth) * 0.68,
+            stagger: timing.stagger.line,
+            ease: timing.ease.swap,
+          }, 0)
+          .from('.cover-ink', { scale: 0.96, rotate: -3, duration: timing.duration.settle }, 0)
+          .from('.cover-copy', { y: 30, duration: timing.duration.enter }, 0.12);
+      }
 
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      tl.from(
-        mark.querySelectorAll('.mark-circle'),
-        { scale: 0.6, opacity: 0, transformOrigin: '50% 50%', duration: 1, stagger: 0.12 },
-        0
-      )
-        .from(
-          mark.querySelector('.mark-leaf'),
-          { scale: 0.7, opacity: 0, transformOrigin: '50% 50%', duration: 1.1 },
-          0.2
-        )
-        .from(
-          mark.querySelectorAll('.flourish path'),
-          { strokeDasharray: 400, strokeDashoffset: 400, duration: 1.4, ease: 'power2.inOut' },
-          0.4
-        )
-        .from(mark.querySelector('.hero-mark p'), { opacity: 0, y: 14, duration: 0.7 }, 0.85);
-
-      gsap.to(mark, {
-        yPercent: -10,
-        ease: 'none',
+      gsap.to('.cover-ink', {
+        yPercent: 7,
+        ease: timing.ease.scrub,
         scrollTrigger: {
-          trigger: mark,
-          start: 'top center',
+          trigger: '.cover',
+          start: 'top top',
           end: 'bottom top',
-          scrub: true
-        }
+          scrub: timing.scrub.flow,
+        },
       });
-    },
-    { scope: markRef }
-  );
+
+      for (const print of page.current.querySelectorAll('.project-print')) {
+        gsap.fromTo(print.querySelector('.print-sheet'), {
+          scaleX: 0.36,
+          rotateY: -34,
+        }, {
+          scaleX: 1,
+          rotateY: 0,
+          ease: timing.ease.scrub,
+          scrollTrigger: {
+            trigger: print,
+            start: 'top 96%',
+            end: 'center 55%',
+            scrub: timing.scrub.flow,
+          },
+        });
+      }
+
+    });
+
+    return () => motion.revert();
+  }, { scope: page });
+
+  function jump(event) {
+    const section = document.querySelector(event.currentTarget.hash);
+    if (!section) return;
+    menu.current.close();
+    section.focus({ preventScroll: true });
+  }
 
   return (
-    <>
-      <a
-        className="skip-link"
-        href="#main-content"
-        onClick={() => document.getElementById('main-content')?.focus()}
-      >
-        Skip to content
-      </a>
+    <div ref={page}>
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="site-header">
-        <nav className="nav-shell" aria-label="Primary navigation">
-          <a className="nav-wordmark" href="#intro" aria-label="FiveFolds home">FiveFolds</a>
-          <div className="nav-links">
-            <a href="#intro">Intro</a>
+        <nav className="shell nav-shell" aria-label="Primary navigation">
+          <a className="brand-home" href="#intro" aria-label="FiveFolds home">
+            <span className="fold-symbol" aria-hidden="true"><i /><i /></span>
+          </a>
+          <div className="desktop-nav">
             <a href="#projects">Projects</a>
             <a href="#about">About</a>
             <a href="#contact">Contact</a>
           </div>
+          <button className="menu-toggle" type="button" aria-haspopup="dialog" onClick={() => menu.current.showModal()}>
+            Menu <span aria-hidden="true">+</span>
+          </button>
         </nav>
       </header>
+      <dialog className="menu-curtain" ref={menu} aria-label="Menu" data-lenis-prevent>
+        <div className="shell menu-sheet">
+          <form method="dialog"><button type="submit" autoFocus>Close <span aria-hidden="true">×</span></button></form>
+          <nav aria-label="Mobile navigation">
+            <a href="#projects" onClick={jump}>Projects</a>
+            <a href="#about" onClick={jump}>About</a>
+            <a href="#contact" onClick={jump}>Contact</a>
+          </nav>
+        </div>
+      </dialog>
 
       <main id="main-content" tabIndex={-1}>
-        <section className="hero section-shell" id="intro" aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <svg className="section-flourish" viewBox="0 0 240 12" aria-hidden="true">
-              <path d="M0 6h240" />
-              <circle cx="120" cy="6" r="3" />
-            </svg>
-            <p className="eyebrow">Independent development group</p>
-            <h1 id="hero-title">
-              <SplitText
-                text="FiveFolds"
-                tag="span"
-                splitType="chars"
-                delay={45}
-                duration={1}
-                ease="power4.out"
-                effect="rise"
-                trigger="load"
-                textAlign="left"
-              />
-              <span className="title-dot">.</span>
-            </h1>
-            <AnimatedContent distance={24} duration={1} delay={0.75} trigger="mount" threshold={0.1}>
-              <p className="hero-tagline">Small team, sharp tools. We build software we actually run.</p>
-              <div className="hero-actions">
-                <a className="button button-primary" href="#projects">Projects <span aria-hidden="true">↓</span></a>
-                <a className="button button-secondary" href="#contact">Contact <svg className="inline-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10 10 2M4 2h6v6" /></svg></a>
+        <section className="cover" id="intro" aria-labelledby="hero-title" data-scene="Folded Cover" data-energy="2" data-bar-tone="ground">
+          <div className="shell cover-layout">
+            <div className="cover-copy">
+              <h1 id="hero-title">FiveFolds<span>.</span></h1>
+              <p>Small team, sharp tools.<br />We build software we actually run.</p>
+              <a className="text-link" href="#projects">Explore projects</a>
+            </div>
+            <div className="cover-art" aria-hidden="true">
+              <img className="cover-ink" src={artwork} width="1500" height="1500" alt="" fetchPriority="high" />
+              <span className="cover-leaf" />
+              <span className="cover-leaf" />
+            </div>
+          </div>
+        </section>
+
+        <section className="work-index" id="projects" tabIndex={-1} aria-labelledby="work-title" data-scene="WorkIndex" data-bar-tone="ground">
+          <div className="shell index-layout">
+            <h2 id="work-title">Things we keep <em>close.</em></h2>
+            <ul>
+              {projects.map((project) => (
+                <li key={project.id}><a href={`#${project.id}`}>{project.name}</a></li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <div className="project-spread scene-inverse" data-scene="Project Spread" data-energy="2" data-bar-tone="inverse">
+          {projects.map((project) => (
+            <article className="shell project" key={project.id} id={project.id} aria-labelledby={`${project.id}-title`}>
+              <ProjectPrint project={project} />
+              <div className="project-copy">
+                <h3 id={`${project.id}-title`}>{project.name}</h3>
+                <p>{project.description}</p>
+                <p className="project-stack">{project.stack}</p>
+                {project.repository && (
+                  <a className="text-link" href={project.repository}>View repository<span className="sr-only"> for {project.name}</span></a>
+                )}
               </div>
-            </AnimatedContent>
-          </div>
-          <div className="hero-mark" aria-hidden="true" ref={markRef}>
-            <span className="mark-circle mark-circle-one"></span>
-            <span className="mark-circle mark-circle-two"></span>
-            <span className="mark-leaf"></span>
-            <svg className="flourish" viewBox="0 0 240 88" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M4 66C43 72 49 21 90 29C129 37 125 77 166 69C193 64 199 43 236 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-              <path d="M224 14C229 14 233 14 236 14C235 18 234 21 232 25" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-            <p>made with care</p>
+            </article>
+          ))}
+        </div>
+
+        <section className="about" id="about" tabIndex={-1} aria-labelledby="about-title" data-scene="About" data-bar-tone="ground">
+          <div className="shell">
+            <ScrubLine className="about-rule" end="top 55%" />
+            <div className="about-layout">
+              <h2 id="about-title">Built for our own corners of the internet.</h2>
+              <p>We’re <strong>makeify</strong> and <a href="https://yuk1n0w.dev/">yuk1n0w</a>, two developers who work remotely together. We build developer tools and self-hosted software, and everything we ship is something we run ourselves.</p>
+            </div>
           </div>
         </section>
 
-        <section className="section-shell projects-section" id="projects" aria-labelledby="projects-title">
-          <div className="section-heading">
-            <AnimatedContent distance={28} duration={0.9} threshold={0.2}>
-              <svg className="section-flourish" viewBox="0 0 240 12" aria-hidden="true">
-                <path d="M0 6h240" />
-                <circle cx="120" cy="6" r="3" />
-              </svg>
-              <p className="eyebrow">Selected work</p>
-              <h2 id="projects-title">Things we keep <em>close</em>.</h2>
-            </AnimatedContent>
+        <section className="contact" id="contact" tabIndex={-1} aria-labelledby="contact-title" data-scene="Close" data-bar-tone="ground">
+          <div className="shell contact-layout">
+            <h2 id="contact-title">Have a useful corner to build?</h2>
+            <a className="contact-link" href="mailto:dev@fivefolds.net">dev@fivefolds.net</a>
           </div>
-          <AnimatedContent className="project-grid" distance={44} duration={0.9} stagger={0.12} threshold={0.15}>
-            <article className="project-card project-card-green">
-              <div className="card-topline"><span className="card-index">01</span><span className="card-dot" aria-hidden="true"></span></div>
-              <h3>Mochi</h3>
-              <p>A self-hosted AI agent that runs across Telegram, WhatsApp and Discord owner DMs, with conversation history, stored facts, reminders and voice handling. Sandboxed egress guards restrict what it can reach.</p>
-              <p className="stack">TypeScript <span>·</span> Go <span>·</span> Docker Compose</p>
-              <a className="project-link" href="https://git.yuk1n0w.dev/yuk1n0w/Mochi" target="_blank" rel="noopener">View repository <span className="link-arrow" aria-hidden="true">↗</span></a>
-            </article>
-            <article className="project-card project-card-orange">
-              <div className="card-topline"><span className="card-index">02</span><span className="card-dot" aria-hidden="true"></span></div>
-              <h3>Ancord</h3>
-              <p>A Discord client for Android and macOS built on React Native. Direct messages, guild channels, forums, member lists and voice rooms, with credential-vault sign-in and a Jest suite covering roughly 180 files.</p>
-              <p className="stack">React Native <span>·</span> TypeScript <span>·</span> Jest</p>
-              <a className="project-link" href="https://git.yuk1n0w.dev/yuk1n0w/Ancord" target="_blank" rel="noopener">View repository <span className="link-arrow" aria-hidden="true">↗</span></a>
-            </article>
-            <article className="project-card project-card-blue">
-              <div className="card-topline"><span className="card-index">03</span><span className="card-dot" aria-hidden="true"></span></div>
-              <h3>GoFiveChat</h3>
-              <p>An Android IRC client built with a collaborator, aimed at people who still think IRC got it right the first time.</p>
-              <p className="stack">Android</p>
-            </article>
-          </AnimatedContent>
-        </section>
-
-        <section className="about-section section-shell" id="about" aria-labelledby="about-title">
-          <div className="section-heading">
-            <AnimatedContent distance={28} duration={0.9} threshold={0.2}>
-              <svg className="section-flourish" viewBox="0 0 240 12" aria-hidden="true">
-                <path d="M0 6h240" />
-                <circle cx="120" cy="6" r="3" />
-              </svg>
-              <p className="eyebrow">A little context</p>
-              <h2 id="about-title">Built for our <em>own</em> corners of the internet.</h2>
-            </AnimatedContent>
-          </div>
-          <div className="about-copy">
-            <AnimatedContent distance={28} duration={0.9} threshold={0.2}>
-              <p>We’re <strong>makeify</strong> and <a href="https://yuk1n0w.dev/" target="_blank" rel="noopener">yuk1n0w</a>, two developers who work remotely together. We build developer tools and self-hosted software, and everything we ship is something we run ourselves.</p>
-            </AnimatedContent>
-          </div>
-        </section>
-
-        <section className="contact-section section-shell" id="contact" aria-labelledby="contact-title">
-          <AnimatedContent distance={28} duration={0.9} threshold={0.2}>
-            <svg className="section-flourish" viewBox="0 0 240 12" aria-hidden="true">
-              <path d="M0 6h240" />
-              <circle cx="120" cy="6" r="3" />
-            </svg>
-            <p className="eyebrow">Say hello</p>
-            <h2 id="contact-title">Have a useful corner<br />to build?</h2>
-          </AnimatedContent>
-          <AnimatedContent distance={28} duration={0.9} delay={0.15} threshold={0.2}>
-            <a className="button button-primary contact-button" href="mailto:dev@fivefolds.net">dev@fivefolds.net <svg className="inline-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10 10 2M4 2h6v6" /></svg></a>
-          </AnimatedContent>
         </section>
       </main>
 
-      <footer className="site-footer section-shell">
+      <footer className="shell site-footer" data-scene="Footer" data-bar-tone="ground">
         <span>© 2026 FiveFolds</span>
-        <span className="footer-rule" aria-hidden="true"></span>
-        <span aria-hidden="true">✳</span>
+        <span>Made with Struq</span>
       </footer>
-    </>
+    </div>
   );
 }

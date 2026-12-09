@@ -15,22 +15,14 @@ npm run preview  # serve the built output
 - `src/App.jsx` — page markup
 - `src/styles.css` — styles
 - `src/hooks/useSmoothScroll.js` — Lenis smooth scrolling wired into GSAP
-- `src/components/` — React Bits components (SplitText, AnimatedContent)
+- `src/components/struq/` — Struq motion primitives adapted for Vite
 
 ## Deployment
 
 Use **Settings → Pages → Source → GitHub Actions** to enable the deployment workflow. It builds and publishes `dist/` on pushes to `main`. For other static hosts, run `npm ci` and `npm run build`, then publish `dist/`. The generated asset URLs work at the root of a domain and under `/fivefolds/`.
 
-## Animation stack
+## Motion
 
-- **GSAP** — hero mark entrance, scroll parallax, plugin registration for SplitText/ScrollTrigger
-- **Lenis** — inertial page scrolling, synced to GSAP's ticker and ScrollTrigger
-- **React Bits** — vendored components, plain-JS/CSS flavor. Add more with:
-
-```sh
-npx jsrepo@latest add https://reactbits.dev/r/SplitText-JS-CSS
-```
-
-All motion is skipped when the visitor prefers reduced motion.
+The folded cover and project spread use GSAP ScrollTrigger on the Lenis scroll clock. The Struq weighted motion tokens set the timing, and reduced-motion mode shows the settled layout.
 
 Projects: [Mochi](https://git.yuk1n0w.dev/yuk1n0w/Mochi), [Ancord](https://git.yuk1n0w.dev/yuk1n0w/Ancord), GoFiveChat.

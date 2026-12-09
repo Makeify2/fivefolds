@@ -9,12 +9,10 @@ export default function useSmoothScroll() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
 
-    const header = document.querySelector('.site-header');
-    const offset = header ? -(header.offsetHeight + 12) : 0;
 
     const lenis = new Lenis({
       lerp: 0.09,
-      anchors: { offset }
+      anchors: true
     });
 
     lenis.on('scroll', ScrollTrigger.update);

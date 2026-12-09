@@ -7,3 +7,6 @@ node_modules/
 dist/
 .wrangler/
 .commandcode/
+
+.struq/look/
+.struq/look.json

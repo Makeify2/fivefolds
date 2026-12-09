@@ -1,0 +1,7 @@
+# FiveFolds
+
+> Independent developer group run by makeify and yuk1n0w. The portfolio covers Mochi, Ancord, and GoFiveChat.
+
+- [Portfolio](https://fivefolds.net/)
+- [Mochi repository](https://git.yuk1n0w.dev/yuk1n0w/Mochi)
+- [Ancord repository](https://git.yuk1n0w.dev/yuk1n0w/Ancord)

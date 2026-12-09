@@ -1,0 +1,10 @@
+{
+  "name": "FiveFolds",
+  "short_name": "FiveFolds",
+  "start_url": "./",
+  "background_color": "#f5f2e6",
+  "theme_color": "#f5f2e6",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
